@@ -48,6 +48,16 @@ fn strip_and_check_purl(packageurl: &str, fst_map: &Set<&[u8]>) -> Result<bool, 
         ));
     }
 
+    // The data holds canonical PURLs, so look up the canonical form of the input:
+    // this makes a PURL such as "pkg:PyPI/Charset_Normalizer" match
+    // "pkg:pypi/charset-normalizer".
+    if fst_map.contains(purl.to_string()) {
+        return Ok(true);
+    }
+
+    // A few entries are not in the canonical form of the packageurl crate (legacy
+    // npm names with uppercase letters, lowercase percent escapes), so also look
+    // up the input exactly as given.
     let trimmed_packageurl = packageurl.trim_end_matches("/");
     Ok(fst_map.contains(trimmed_packageurl))
 }
